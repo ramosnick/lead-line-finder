@@ -1,0 +1,10 @@
+.venv/
+build/
+__pycache__/
+*.pyc
+*.so
+*.pyd
+*.dylib
+data_local/*
+!data_local/.gitkeep
+.DS_Store
