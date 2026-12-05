@@ -1,0 +1,70 @@
+#pragma once
+#include <cstdint>
+#include <string>
+
+namespace llf {
+
+enum class pipe_material : uint8_t {
+
+    NON_LEAD=1,
+    LEAD=2,
+    GRR=3,      //Galvanized requiring replacement
+    UNKNOWN=4
+
+
+};
+
+struct service_line_record {
+
+    uint64_t record_id = 0;
+    std::string street_addr;
+    uint32_t zip_code = 0;
+    double lat = 0.0;
+    double lon = 0.0;
+    uint16_t year_built = 0;
+    pipe_material util_mat = pipe_material::UNKNOWN;
+    pipe_material cust_mat = pipe_material::UNKNOWN;
+    pipe_material all_mat = pipe_material::UNKNOWN;
+
+};
+
+struct parcel_record {
+
+    uint64_t record_id = 0;
+    std::string street_addr;
+    uint32_t zip_code = 0;
+    double lat = 0.0;
+    double lon = 0.0;
+    uint16_t year_built = 0;
+
+};
+
+struct spatial_features {
+
+    uint64_t record_id = 0;             //Links back to service_line_record
+    uint16_t matched_year_built = 0;    //year_built pulled from parcel_record
+    float address_match_score = 0.0f;    //Confidence score from string matcher
+
+    /*All distances below are in meters*/
+
+    float lead_ratio_50 = 0.0f;          //Ratio of known_lead/(known_non_lead + known_lead).
+    float lead_ratio_100 = 0.0f;         //Used by model to predict whether an
+    float lead_ratio_250 = 0.0f;         //unknown will be lead.
+    float nearest_lead_dist = -1.0f;     //Closest lead service_line_record
+    uint16_t confirmed_lead_250 = 0;    /*How many neighbors within 250m are
+                                        confirmed to have lead pipes?*/
+    
+};
+
+struct field_dig_event {
+
+    uint64_t record_id = 0;
+    std::string street_addr;
+    double lat = 0.0;
+    double lon = 0.0;
+    pipe_material util_mat = pipe_material::UNKNOWN;
+    pipe_material cust_mat = pipe_material::UNKNOWN;
+
+};
+
+}   //namespace llf
