@@ -7,7 +7,6 @@ from ai_agent.material_normalizer import PipeMaterial, normalize_material
     "raw, expected",
     [
         ("lead", PipeMaterial.LEAD),
-        ("lead", PipeMaterial.LEAD),
         ("LEAD", PipeMaterial.LEAD),
         ("Pb", PipeMaterial.LEAD),
         ("Galvanized", PipeMaterial.GRR),
@@ -23,7 +22,7 @@ def test_known_spellings(raw, expected):
 
 
 @pytest.mark.parametrize("raw", [None, "", "  "])
-def test_blank_is_unkown(raw):
+def test_blank_is_unknown(raw):
     assert normalize_material(raw) == PipeMaterial.UNKNOWN
 
 
@@ -32,7 +31,7 @@ def test_non_lead_is_not_lead():
 
 
 def test_guess_is_not_confirmed_lead():
-    assert normalize_material("unkown - likely lead") == PipeMaterial.UNKNOWN
+    assert normalize_material("unknown - likely lead") == PipeMaterial.UNKNOWN
 
 
 def test_values_match_cpp_contract():
