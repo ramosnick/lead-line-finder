@@ -23,6 +23,14 @@ enum class verification_source : uint8_t {
 
 };
 
+struct street_addr_ref {
+
+    uint64_t street_hash = 0;
+    uint32_t offset = 0;
+    uint16_t lenght = 0;
+
+};
+
 struct service_line_record {
 
     uint64_t record_id = 0;
@@ -92,6 +100,6 @@ struct prediction_record {
     float lead_prob = 0.0f;
     double dig_score = 0.0;
 
-}
+};
 
 }   //namespace llf
