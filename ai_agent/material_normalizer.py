@@ -1,5 +1,5 @@
 """
-Author: Nathan Stevend
+Author: Nathan Stevens
 """
 
 from enum import Enum
