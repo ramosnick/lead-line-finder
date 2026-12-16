@@ -64,8 +64,8 @@ PYBIND11_MODULE(lynxhack_spatial, module, py::mod_gil_not_used() ) {
     py::class_<service_line_record>(module, "service_line_record")
 
         .def(py::init([](uint64_t record_id,
-                const std::string pwsid,
-                const std::string street_addr,
+                std::string pwsid,
+                std::string street_addr,
                 uint32_t zip_code,
                 double lat,
                 double lon,
@@ -122,7 +122,7 @@ PYBIND11_MODULE(lynxhack_spatial, module, py::mod_gil_not_used() ) {
     py::class_<parcel_record>(module, "parcel_record")
 
         .def(py::init([](uint64_t record_id,
-                const std::string street_addr,
+                std::string street_addr,
                 uint32_t zip_code,
                 double lat,
                 double lon,
@@ -236,7 +236,7 @@ PYBIND11_MODULE(lynxhack_spatial, module, py::mod_gil_not_used() ) {
 
         .def(py::init([](uint32_t dig_date,
                 uint64_t record_id,
-                const std::string street_addr,
+                std::string street_addr,
                 double lat,
                 double lon,
                 PipeMaterial util_mat,
@@ -283,7 +283,7 @@ PYBIND11_MODULE(lynxhack_spatial, module, py::mod_gil_not_used() ) {
     py::class_<prediction_record>(module, "prediction_record")
 
         .def(py::init([](uint64_t record_id,
-                const std::string street_addr,
+                std::string street_addr,
                 double lat,
                 double lon,
                 float lead_prob,
