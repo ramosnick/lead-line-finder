@@ -1,21 +1,19 @@
 #pragma once
 #include <cstdint>
 #include <string>
-#include <chrono>
 
 namespace llf {
 
-enum class pipe_material : uint8_t {
+enum class PipeMaterial : uint8_t {
 
     NON_LEAD=1,
     LEAD=2,
     GRR=3,      //Galvanized requiring replacement
     UNKNOWN=4
 
-
 };
 
-enum class verification_source : uint8_t {
+enum class VerificationSource : uint8_t {
 
     UNVERIFIED=1,       //Material is unknown or unconfirmed
     RECORD_BASED=2,     //From utility records/CSVs
@@ -27,7 +25,7 @@ struct street_addr_ref {
 
     uint64_t street_hash = 0;
     uint32_t offset = 0;
-    uint16_t lenght = 0;
+    uint16_t length = 0;
 
 };
 
@@ -40,10 +38,10 @@ struct service_line_record {
     double lat = 0.0;
     double lon = 0.0;
     uint16_t year_built = 0;
-    pipe_material util_mat = pipe_material::UNKNOWN;
-    pipe_material cust_mat = pipe_material::UNKNOWN;
-    pipe_material all_mat = pipe_material::UNKNOWN;
-    verification_source verif_source = verification_source::UNVERIFIED;
+    PipeMaterial util_mat = PipeMaterial::UNKNOWN;
+    PipeMaterial cust_mat = PipeMaterial::UNKNOWN;
+    PipeMaterial all_mat = PipeMaterial::UNKNOWN;
+    VerificationSource verif_source = VerificationSource::UNVERIFIED;
 
 };
 
@@ -81,13 +79,13 @@ struct spatial_features {
 
 struct field_dig_event {
 
-    std::chrono::year_month_day dig_date{};
+    uint32_t dig_date = 0;              //Representing date as MMDDYYYY
     uint64_t record_id = 0;
     std::string street_addr;
     double lat = 0.0;
     double lon = 0.0;
-    pipe_material util_mat = pipe_material::UNKNOWN;
-    pipe_material cust_mat = pipe_material::UNKNOWN;
+    PipeMaterial util_mat = PipeMaterial::UNKNOWN;
+    PipeMaterial cust_mat = PipeMaterial::UNKNOWN;
 
 };
 
