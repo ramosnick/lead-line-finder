@@ -1,5 +1,5 @@
 import pytest
-from ai_agent.schema_mapper import map_headers
+from ai_agent.schema_mapper import map_headers, clean_zip, clean_year
 
 
 
@@ -35,3 +35,31 @@ def test_lon_and_lat():
     columns = ["x", "y"]
     expected = {"x": "lon", "y": "lat"}
     assert map_headers(columns) == expected
+
+
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        (802092127, "80209"),
+        ("80209-2127", "80209"),
+        ("80209", "80209"),
+        (80209.0, "80209"),
+        (None, None),
+        ("02134", "02134")
+    ]
+)
+def test_clean_zip(raw, expected):
+    assert clean_zip(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        (1908.0, 1908),
+        (1984, 1984),
+        (0, None),
+        (None, None),
+    ]
+)
+def test_clean_year(raw, expected):
+    assert clean_year(raw) == expected
