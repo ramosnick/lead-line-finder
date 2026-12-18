@@ -5,6 +5,7 @@ __pycache__/
 *.so
 *.pyd
 *.dylib
-data_local/*
+data_local/raw_data/
+data_local/sample_data/
 !data_local/.gitkeep
 .DS_Store
