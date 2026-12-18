@@ -31,6 +31,9 @@ _ALIASES: dict[str, PipeMaterial] = {
     "cast iron": PipeMaterial.NON_LEAD,
     "non-lead": PipeMaterial.NON_LEAD,
     "non lead": PipeMaterial.NON_LEAD,
+    "nonlead": PipeMaterial.NON_LEAD,
+    "confirmed lead service line": PipeMaterial.LEAD,
+    "no lead service line": PipeMaterial.NON_LEAD,
 
 }
 
@@ -39,5 +42,6 @@ def normalize_material(raw: str | None) -> PipeMaterial:
     if not isinstance(raw, str):
         return PipeMaterial.UNKNOWN
     key = " ".join(raw.split()).lower()
+    key = key.split(";")[0].split(".")[0].strip()
     return _ALIASES.get(key, PipeMaterial.UNKNOWN)
 

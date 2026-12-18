@@ -8,6 +8,7 @@ from ai_agent.rules_engine import combine_materials
 
 
 _HEADER_ALIASES: dict[str, str] = {
+    "lsli_final_lead_cat": "all_mat",
     "util_mat": "util_mat",
     "cust_mat": "cust_mat",
     "all_mat": "all_mat",
