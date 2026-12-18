@@ -1,5 +1,8 @@
 import pytest
-from ai_agent.schema_mapper import map_headers, clean_zip, clean_year
+import pandas as pd
+from ai_agent.material_normalizer import PipeMaterial
+from ai_agent.schema_mapper import map_headers, clean_zip, clean_year, prepare_table
+
 
 
 
@@ -63,3 +66,21 @@ def test_clean_zip(raw, expected):
 )
 def test_clean_year(raw, expected):
     assert clean_year(raw) == expected
+
+
+def test_prepare_table():
+    raw = pd.DataFrame({
+        "OBJECTID": [1, 2],
+        "Street Address": ["435 S CLARKSON ST", "4055 E EVANS AVE"],
+        "PREM_POSTAL": [802092127, 80222],
+        "parcelyearbuilt": [1908.0, 0],
+        "util_mat": ["Lead", "Copper"],
+        "cust_mat": ["Copper", None],
+        "batch": [1, 2],
+    })
+    out = prepare_table(raw)
+    assert "batch" not in out.columns
+    assert list(out["zip_code"]) == ["80209", "80222"]
+    assert out["year_built"][0] == 1908
+    assert pd.isna(out["year_built"][1])
+    assert list(out["all_mat"]) == [PipeMaterial.LEAD, PipeMaterial.UNKNOWN]

@@ -3,9 +3,14 @@ Author: Nathan Stevens
 """
 
 import pandas as pd
+from ai_agent.material_normalizer import PipeMaterial, normalize_material
+from ai_agent.rules_engine import combine_materials
 
 
 _HEADER_ALIASES: dict[str, str] = {
+    "util_mat": "util_mat",
+    "cust_mat": "cust_mat",
+    "all_mat": "all_mat",
     # record_id
     "objectid": "record_id",
     "record_id": "record_id",
@@ -69,3 +74,32 @@ def clean_year(raw) -> int | None:
     if pd.isna(raw) or raw == 0:
         return None
     return int(raw)
+
+
+_OUR_COLUMNS = ["record_id", "street_addr", "zip_code", "lat", "lon",
+                "year_built", "util_mat", "cust_mat", "all_mat"]
+_MATERIAL_COLUMNS = ["util_mat", "cust_mat", "all_mat"]
+
+
+def prepare_table(df: pd.DataFrame) -> pd.DataFrame:
+    """Rename, clean and classify an uploaded inventory table."""
+    df = df.rename(columns=map_headers(list(df.columns)))
+    df = df[[c for c in _OUR_COLUMNS if c in df.columns]].copy()
+
+    if "zip_code" in df.columns:
+        # .map(f) runs f on every value in a column
+        df["zip_code"] = df["zip_code"].map(clean_zip)
+    if "year_built" in df.columns:
+        df["year_built"] = df["year_built"].map(clean_year).astype("Int64")
+
+    had_all_mat = "all_mat" in df.columns
+    for col in _MATERIAL_COLUMNS:
+        if col in df.columns:
+            df[col] = df[col].map(normalize_material)
+        else:
+            df[col] = PipeMaterial.UNKNOWN
+
+    if not had_all_mat:
+        df["all_mat"] = [combine_materials(u, c) for u, c in zip(df["util_mat"], df["cust_mat"])]
+
+    return df

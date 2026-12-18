@@ -36,7 +36,7 @@ _ALIASES: dict[str, PipeMaterial] = {
 
 
 def normalize_material(raw: str | None) -> PipeMaterial:
-    if raw is None:
+    if not isinstance(raw, str):
         return PipeMaterial.UNKNOWN
     key = " ".join(raw.split()).lower()
     return _ALIASES.get(key, PipeMaterial.UNKNOWN)
