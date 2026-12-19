@@ -8,9 +8,24 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 find_package(Python COMPONENTS Interpreter Development.Module REQUIRED) 
 add_subdirectory(extern/pybind11)
 
-pybind11_add_module(lynxhack_spatial cpp_engine/bindings.cpp)
+add_library(llf_core STATIC 
+    cpp_engine/address_normalizer.cpp 
+    cpp_engine/spatial_store.cpp 
+)
 
-target_include_directories(lynxhack_spatial PRIVATE
+target_include_directories(llf_core PUBLIC 
     ${CMAKE_CURRENT_SOURCE_DIR}/contracts
     ${CMAKE_CURRENT_SOURCE_DIR}/cpp_engine
 )
+
+pybind11_add_module(lynxhack_spatial cpp_engine/bindings.cpp)
+target_link_libraries(lynxhack_spatial PRIVATE llf_core)
+
+add_executable(address_normalizer_test tests/cpp_engine_address_normalizer_test.cpp)
+target_link_libraries(address_normalizer_test PRIVATE llf_core)
+
+
+#target_include_directories(lynxhack_spatial PRIVATE
+    #${CMAKE_CURRENT_SOURCE_DIR}/contracts
+    #${CMAKE_CURRENT_SOURCE_DIR}/cpp_engine
+#)

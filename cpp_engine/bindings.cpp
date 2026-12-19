@@ -1,6 +1,6 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/native_enum.h>
-#include "contracts.hpp" //TODO: Ensure CMakeLists has proper path in target_include_directories
+#include "contracts.hpp" 
 
 namespace py = pybind11;
 using namespace llf;
@@ -234,8 +234,8 @@ PYBIND11_MODULE(lynxhack_spatial, module, py::mod_gil_not_used() ) {
 */
     py::class_<field_dig_event>(module, "field_dig_event")
 
-        .def(py::init([](uint32_t dig_date,
-                uint64_t record_id,
+        .def(py::init([](uint64_t record_id,
+                uint32_t dig_date,
                 std::string street_addr,
                 double lat,
                 double lon,
@@ -244,13 +244,13 @@ PYBIND11_MODULE(lynxhack_spatial, module, py::mod_gil_not_used() ) {
             ) { 
                 return field_dig_event
                 {
-                    dig_date, record_id, std::move(street_addr),
+                    record_id, dig_date, std::move(street_addr),
                     lat, lon, util_mat, cust_mat
 
                 };
             }),
-                py::arg("dig_date") = 0,
                 py::arg("record_id") = 0,
+                py::arg("dig_date") = 0,            //MMDDYYYY
                 py::arg("street_addr") = "",
                 py::arg("lat") = 0.0,
                 py::arg("lon") = 0.0,

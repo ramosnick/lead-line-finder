@@ -43,27 +43,34 @@ rec.street_addr="456 CPP Street"
 
 """
 
-def test_street_addr_ref_is_read_only():
+@pytest.mark.parametrize("attr, value", [
+    ("street_hash", 111),
+    ("offset", 222),
+    ("length", 333,)
+])
+
+def test_street_addr_ref_is_read_only(attr, value):
     feat = lynxhack_spatial.street_addr_ref()
     with pytest.raises(AttributeError):
-        feat.street_hash = 111
-        feat.offset = 222
-        feat.length = 333
+        setattr(feat, attr, value)
 
-def test_spatial_feature_is_readonly():
+@pytest.mark.parametrize("attr, value", [
+    ("record_id", 101),
+    ("matched_year_built", 2003),
+    ("address_match_score", 0.2),
+    ("known_neighbors_50", 1),
+    ("known_neighbors_100", 2),
+    ("known_neighbors_250", 3),
+    ("lead_ratio_50", 0.5),
+    ("lead_ratio_100", 0.4),
+    ("lead_ratio_250", 0.2),
+    ("nearest_lead_dist", 0.67),
+    ("confirmed_lead_250", 8008),
+])
+def test_spatial_feature_is_readonly(attr, value):
     feat = lynxhack_spatial.spatial_features()
     with pytest.raises(AttributeError):
-        feat.record_id = 101
-        feat.matched_year_built = 2003
-        feat.address_match_score = 0.2
-        feat.known_neighbors_50 = 1
-        feat.known_neighbors_100 = 2
-        feat.known_neighbors_250 = 3
-        feat.lead_ratio_50 = 0.5
-        feat.lead_ratio_100 = 0.4
-        feat.lead_ratio_250 = 0.2
-        feat.nearest_lead_dist = 0.67
-        feat.confirmed_lead_250 = 8008
+        setattr(feat, attr, value)
 
 def test_service_line_record_is_read_write():
     feat = lynxhack_spatial.service_line_record()
@@ -128,17 +135,21 @@ def test_field_dig_event_is_read_write():
     assert feat.util_mat == lynxhack_spatial.PipeMaterial.LEAD
     assert feat.cust_mat == lynxhack_spatial.PipeMaterial.LEAD
 
-def test_prediction_record_is_hybrid():
+@pytest.mark.parametrize("attr, value", [
+    ("record_id", 123),
+    ("street_addr", "123 Mocha St"),
+    ("lat", 12.123),
+    ("lon", 12.123),
+])
+
+def test_prediction_record_is_hybrid(attr, value):
     feat = lynxhack_spatial.prediction_record()
 
     feat.lead_prob = 0.20
     feat.dig_score = 0.999
 
     with pytest.raises(AttributeError):
-        feat.record_id = 123
-        feat.street_addr = "123 Mocha St"
-        feat.lat = 12.123
-        feat.lon = 12.123
+        setattr(feat, attr, value)
 
     assert feat.lead_prob == pytest.approx(0.20)
     assert feat.dig_score == 0.999
