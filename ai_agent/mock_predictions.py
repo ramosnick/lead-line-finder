@@ -1,5 +1,6 @@
 """
 Author: Nathan Stevens
+This is just the fake model output for the UI
 """
 
 import numpy as np
