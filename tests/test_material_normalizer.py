@@ -14,6 +14,9 @@ from ai_agent.material_normalizer import PipeMaterial, normalize_material
         (" Copper ", PipeMaterial.NON_LEAD),
         ("Ductile   Iron", PipeMaterial.NON_LEAD),
         ("PVC", PipeMaterial.NON_LEAD),
+        ("NonLead", PipeMaterial.NON_LEAD),
+        ("Confirmed lead service line; included in the Lead Reduction Program.", PipeMaterial.LEAD),
+        ("No lead service line. Not included in Lead Reduction Program.", PipeMaterial.NON_LEAD),
     ],
 )
 
