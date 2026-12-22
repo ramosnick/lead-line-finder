@@ -11,6 +11,7 @@ import streamlit as st
 from ai_agent.schema_mapper import prepare_table
 from ai_agent.mock_predictions import make_mock_predictions
 from ai_agent.lcri_exporter import build_lcri_export
+from ai_agent.map_colors import add_map_colors
 
 
 st.title("Lead Line Finder")
@@ -22,6 +23,7 @@ if uploaded is not None:
     df = prepare_table(pd.read_csv(uploaded))
     df = make_mock_predictions(df)
     export = build_lcri_export(df)
+    df = add_map_colors(df)
 
     # Show material names (LEAD) instead of enum objects (PipeMaterial.LEAD)
     for col in ["util_mat", "cust_mat", "all_mat"]:
