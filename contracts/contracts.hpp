@@ -79,8 +79,8 @@ struct spatial_features {
 
 struct field_dig_event {
 
-    uint32_t dig_date = 0;              //Representing date as MMDDYYYY
     uint64_t record_id = 0;
+    uint32_t dig_date = 0;              //Representing date as MMDDYYYY
     std::string street_addr;
     double lat = 0.0;
     double lon = 0.0;
