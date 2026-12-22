@@ -7,6 +7,7 @@ Run with: streamlit run app.py
 
 import pandas as pd
 import streamlit as st
+import pydeck as pdk
 
 from ai_agent.schema_mapper import prepare_table
 from ai_agent.mock_predictions import make_mock_predictions
@@ -59,4 +60,14 @@ if uploaded is not None:
 
 
     with map_tab:
-        st.write("Map coming soon")
+        map_df = df.dropna(subset=["lat","lon"])
+        map_df = df[["lon", "lat", "color", "street_addr", "all_mat", "lead_prob"]]
+
+        layer = pdk.Layer("ScatterplotLayer", data=map_df, get_position="[lon, lat]",
+                  get_fill_color="color", get_radius=150, pickable=True)
+        view_state = pdk.ViewState(latitude=map_df["lat"].mean(), longitude=map_df["lon"].mean(),
+                      zoom = 10)
+        deck = pdk.Deck(layers=[layer], initial_view_state=view_state, 
+                       tooltip={"text": "{street_addr}\n{all_mat}\n{lead_prob}"})
+
+        st.pydeck_chart(deck)
