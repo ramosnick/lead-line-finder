@@ -100,7 +100,7 @@ namespace llf {
 
     void collapse_spaces(std::string &address) {
 
-        std::unordered_set<char> characters = {',', '.', '/', '\'', ':'};
+        const std::unordered_set<char> characters = {',', '.', '/', '\'', ':'};
 
         //Tabs and newlines being replaced with spaces
         std::replace_if(address.begin(), address.end(),

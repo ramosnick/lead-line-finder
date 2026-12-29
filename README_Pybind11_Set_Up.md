@@ -16,7 +16,7 @@ cmake --build build
 
 * **If CMake picks your system Python instead of your venv Python then delete build, and try these:**
 ```
-cmake -S . -B build -DPython\_EXECUTABLE="$(python -c 'import sys; print(sys.executable)')" cmake --build build
+cmake -S . -B build -DPython_EXECUTABLE="$(python -c 'import sys; print(sys.executable)')" cmake --build build
 ```
 
 ### 4. Verify ###
