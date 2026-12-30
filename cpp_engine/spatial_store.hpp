@@ -76,4 +76,7 @@ namespace llf {
 
     };
 
+    void zip_sort(ServiceLineSOA& service_line, ParcelRecordSOA& parcel_record);
+    SpatialFeaturesSOA populate_spatial_features(const ServiceLineSOA& service_line, const ParcelRecordSOA& parcel_record);
+
 }
