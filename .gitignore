@@ -11,8 +11,5 @@ data_local/denver_sample.*
 data_local/templates/
 !data_local/.gitkeep
 .DS_Store
-<<<<<<< HEAD
 *.exe
-=======
 
->>>>>>> 930c4ac12ea0833d2e53e1c6f0185c31231647f8
