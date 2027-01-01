@@ -60,7 +60,7 @@ struct spatial_features {
 
     uint64_t record_id = 0;             //Links back to service_line_record
     uint16_t matched_year_built = 0;    //year_built pulled from parcel_record
-    float address_match_score = 0.0f;    //Confidence score from string matcher
+    float address_match_score = 0.0f;   //Confidence score from string matcher
 
     uint16_t known_neighbors_50 = 0;
     uint16_t known_neighbors_100 = 0;

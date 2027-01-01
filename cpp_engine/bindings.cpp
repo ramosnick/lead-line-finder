@@ -1,9 +1,19 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/native_enum.h>
-#include "contracts.hpp" 
+#include <pybind11/numpy.h>
+#include "contracts.hpp"
+#include "spatial_store.hpp" 
 
 namespace py = pybind11;
 using namespace llf;
+
+template<typename T>
+py::array_t<T> view_member(const std::vector<T>& member, py::object owner) {
+    
+    auto arr = py::array_t<T> (member.size(), member.data(), std::move(owner));
+    py::detail::array_proxy(arr.ptr())->flags &= ~py::detail::npy_api::NPY_ARRAY_WRITEABLE_;
+    return arr;
+}
 
 PYBIND11_MODULE(lynxhack_spatial, module, py::mod_gil_not_used() ) {
 
@@ -308,6 +318,92 @@ PYBIND11_MODULE(lynxhack_spatial, module, py::mod_gil_not_used() ) {
         .def_readonly("lon", &prediction_record::lon)
         .def_readwrite("lead_prob", &prediction_record::lead_prob)
         .def_readwrite("dig_score", &prediction_record::dig_score);
+
+        py::class_<SpatialFeaturesSOA>(module, "SpatialFeaturesSOA")
+
+            .def_property_readonly("record_id", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.record_id, self);
+            })
+
+            .def_property_readonly("matched_year_built", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.matched_year_built, self);
+            })
+
+            .def_property_readonly("address_match_score", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.address_match_score, self);
+            })
+
+            .def_property_readonly("known_neighbors_50", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.known_neighbors_50, self);
+            })
+
+            .def_property_readonly("known_neighbors_100", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.known_neighbors_100, self);
+            })
+
+            .def_property_readonly("known_neighbors_250", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.known_neighbors_250, self);
+            })
+
+            .def_property_readonly("lead_ratio_50", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.lead_ratio_50, self);
+            })
+
+            .def_property_readonly("lead_ratio_100", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.lead_ratio_100, self);
+            })
+
+            .def_property_readonly("lead_ratio_250", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.lead_ratio_250, self);
+            })
+
+            .def_property_readonly("nearest_lead_dist", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.nearest_lead_dist, self);
+            })
+
+            .def_property_readonly("confirmed_lead_250", [](py::object self) {
+                const auto& soa = self.cast<const llf::SpatialFeaturesSOA&>();
+                return view_member(soa.confirmed_lead_250, self);
+            });
+
+        py::class_<ServiceLineSOA>(module, "ServiceLineSOA")
+
+            .def(py::init<>())
+            
+            .def("push_back", [](ServiceLineSOA& self, const service_line_record& service_line) {
+                self.push_back(service_line);},
+                "Append a service line record to the SOA",
+                py::arg("service_record"));
+
+        py::class_<ParcelRecordSOA>(module, "ParcelRecordSOA")
+                
+                .def(py::init<>())
+
+                .def("push_back", [](ParcelRecordSOA& self, const parcel_record& record) {
+                    self.push_back(record);},
+                    "Appending parcel_record to ParcelRecordSOA",
+                    py::arg("parcel"));
+
+        module.def( "zip_sort", &zip_sort,
+                    "Sort each structure according to their zip_code",
+                    py::arg("serviceSOA"),
+                    py::arg("parcelSOA"));
+
+        module.def( "populate_spatial_features", &populate_spatial_features,
+                    "Creates a brand new SpatialFeaturesSOA object fully populated based off of ServiceLine and ParcelRecord info",
+                    py::arg("serviceSOA"),
+                    py::arg("parcelSOA"));
+                
         
 }
 
