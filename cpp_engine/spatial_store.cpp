@@ -2,6 +2,7 @@
 #include "fuzzy_match.hpp"
 #include "address_normalizer.hpp"
 #include "contracts.hpp"
+#include "kd_tree.hpp"
 #include <functional>
 #include <algorithm>
 #include <type_traits>
@@ -249,6 +250,10 @@ llf::SpatialFeaturesSOA llf::populate_spatial_features(const ServiceLineSOA& ser
         spatial_features.address_match_score[i] = match_score;
         
     }
+
+    llf::SpatialNeighborIndex spatial_calculator;
+    spatial_calculator.build(service_line);
+    spatial_calculator.populate_spatial_neighbors(service_line, spatial_features);
 
     return spatial_features;
 

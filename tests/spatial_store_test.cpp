@@ -2,6 +2,7 @@
 #include "contracts.hpp"
 #include <cassert>
 #include <iostream>
+#include <cmath>
 
 static void check_stage_1(const llf::SpatialFeaturesSOA& feat, size_t n) {
     assert(feat.record_id.size() == n);
@@ -292,6 +293,176 @@ static void test_hyphenated_house_nums() {
 
 }
 
+static void test_normalizer_and_spatial_neighbors() {
+
+    uint64_t expected_record_id[4] = {
+        1,
+        2,
+        3,
+        4
+    };
+
+    uint16_t expected_year_built[4] = {
+        1925,
+        1932,
+        0,
+        0
+    };
+
+    float expected_match_score[4] = {
+        1.0f, 
+        1.0f, 
+        0.0f, 
+        0.0f
+    };
+
+    uint16_t expected_known_50[4] = {
+        1,
+        0,
+        0,
+        0
+    };
+
+    uint16_t expected_known_100[4] = {
+        2,
+        1,
+        2,
+        1
+    };
+
+    uint16_t expected_known_250[4] = {
+        3,
+        2,
+        2,
+        2
+    };
+
+    float expected_ratio_50[4] = {
+        1.0f,
+        -1.0f,
+        -1.0f,
+        -1.0f
+    };
+
+    float expected_ratio_100[4] = {
+        0.5f,
+        0.0f,
+        1.0f,
+        0.0f
+    };
+
+    float expected_ratio_250[4] = {
+        2.0/3.0,
+        0.5f,
+        1.0f,
+        0.5f
+    };
+
+    float expected_nearest_lead[4] = {
+        22.108f,
+        143.702f,
+        55.270f,
+        143.70f
+    };
+
+    uint16_t expected_confirmed_lead[4] = {
+        2,
+        1,
+        2,
+        1
+    };
+
+    llf::ParcelRecordSOA parcels;
+    llf::ServiceLineSOA services;
+
+    llf::service_line_record sl1;
+    sl1.record_id=1;
+    sl1.street_addr="100 North Main ST";
+    sl1.pwsid="MI0000220";
+    sl1.zip_code=48104;
+    sl1.lat=42.280000;
+    sl1.lon=-83.740000;
+    sl1.all_mat=llf::PipeMaterial::UNKNOWN;
+
+    llf::service_line_record sl2;
+    sl2.record_id=2;
+    sl2.pwsid="MI0000220";
+    sl2.street_addr="102 North Main Street";
+    sl2.zip_code=48104;
+    sl2.lat=42.280200;
+    sl2.lon=-83.740000;
+    sl2.util_mat=llf::PipeMaterial::LEAD;
+    sl2.all_mat=llf::PipeMaterial::LEAD;
+    sl2.verif_source=llf::VerificationSource::VERIFIED_BY_DIG;
+
+    llf::service_line_record sl3;
+    sl3.record_id=3;
+    sl3.pwsid="MI0000220";
+    sl3.street_addr="104 North Main ST";
+    sl3.zip_code=48104;
+    sl3.lat=42.280700;
+    sl3.lon=-83.740000;
+    sl3.util_mat=llf::PipeMaterial::NON_LEAD;
+    sl3.all_mat=llf::PipeMaterial::NON_LEAD;
+    sl3.verif_source=llf::VerificationSource::RECORD_BASED;
+
+    llf::service_line_record sl4;
+    sl4.record_id=4;
+    sl4.pwsid="MI0000220";
+    sl4.street_addr="106 North Main STreet";
+    sl4.zip_code=48104;
+    sl4.lat=42.281500;
+    sl4.lon=-83.740000;
+    sl4.util_mat=llf::PipeMaterial::LEAD;
+    sl4.all_mat=llf::PipeMaterial::LEAD;
+    sl4.verif_source=llf::VerificationSource::VERIFIED_BY_DIG;
+
+    llf::parcel_record p1;
+    p1.record_id=101;
+    p1.street_addr="100 n Main ST";
+    p1.zip_code=48104;
+    p1.lat=42.280000;
+    p1.lon=-83.740000;
+    p1.year_built=1925;
+
+    llf::parcel_record p2;
+    p2.record_id=102;
+    p2.street_addr="102 N Main ST";
+    p2.zip_code=48104;
+    p2.lat=42.280200;
+    p2.lon=-83.740000;
+    p2.year_built=1932;
+
+    services.push_back(sl1);
+    services.push_back(sl2);
+    services.push_back(sl3);
+    services.push_back(sl4);
+
+    parcels.push_back(p1);
+    parcels.push_back(p2);
+
+    llf::zip_sort(services, parcels);
+    llf::SpatialFeaturesSOA features = llf::populate_spatial_features(services, parcels);
+
+    for(uint8_t i = 0; i < features.record_id.size(); ++i) {
+        assert(features.record_id[i] == expected_record_id[i]);
+        assert(features.matched_year_built[i] == expected_year_built[i]);
+        assert(std::abs(features.address_match_score[i] - expected_match_score[i]) < 1e-4f);
+        assert(features.known_neighbors_50[i] == expected_known_50[i]);
+        assert(features.known_neighbors_100[i] == expected_known_100[i]);
+        assert(features.known_neighbors_250[i] == expected_known_250[i]);
+        assert(std::abs(features.lead_ratio_50[i] - expected_ratio_50[i]) < 1e-4);
+        assert(std::abs(features.lead_ratio_100[i] - expected_ratio_100[i]) < 1e-4);
+        assert(std::abs(features.lead_ratio_250[i] - expected_ratio_250[i]) < 1e-4);
+        assert(std::abs(features.nearest_lead_dist[i] - expected_nearest_lead[i]) < 1e-2);
+        assert(features.confirmed_lead_250[i] == expected_confirmed_lead[i]);
+
+    }
+
+    std::cout << "test_normalizer_and_spatial_neighbors(): PASSED" << std::endl;
+    
+}
+
 int main() {
 
     test_empty_and_0_zips();
@@ -301,6 +472,7 @@ int main() {
     test_unsorted_zips();
     test_single_parcel_blocks();
     test_hyphenated_house_nums();
+    test_normalizer_and_spatial_neighbors();
     std::cout << "All tests passed!" << std::endl;
     return 0;
 }
